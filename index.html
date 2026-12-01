@@ -3,20 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1216">
 <title>Neumáticos</title>
 <style>
-  body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f4f6f8;color:#222}
+  :root{color-scheme:dark}
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#0f1216;color:#e6e8eb}
   h1{font-size:1.4rem}
-  .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0002}
-  .card.activo{border:3px solid #2e7d32}
+  .card{background:#1a1f26;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0006;border:1px solid #2a313b}
+  .card.activo{border:2px solid #43a047}
   .card h2{margin:0 0 8px;font-size:1.1rem}
-  button{padding:10px 14px;border:0;border-radius:8px;background:#1565c0;color:#fff;font-size:1rem;cursor:pointer;margin-top:6px}
-  button.sec{background:#607d8b}
-  button.nuevo{background:#e65100}
-  input{padding:8px;font-size:1rem;width:100%;box-sizing:border-box;margin:6px 0}
+  button{padding:10px 14px;border:0;border-radius:8px;background:#2f6fd0;color:#fff;font-size:1rem;cursor:pointer;margin-top:6px}
+  button.sec{background:#4a5563}
+  button.nuevo{background:#c45a14}
+  input{padding:8px;font-size:1rem;width:100%;box-sizing:border-box;margin:6px 0;background:#0f1216;color:#e6e8eb;border:1px solid #3a4350;border-radius:8px}
+  input::placeholder{color:#7d8793}
   table{width:100%;border-collapse:collapse;font-size:.9rem}
-  td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
-  .msg{font-size:.85rem;color:#555}
+  td,th{border-bottom:1px solid #2a313b;padding:6px;text-align:left}
+  th{color:#9aa4b0;font-weight:600}
+  .msg{font-size:.85rem;color:#9aa4b0}
 </style>
 </head>
 <body>
@@ -66,6 +71,7 @@ const url=()=>{const c=cfg();return `https://api.github.com/repos/${c.usuario}/$
 const cab=()=>({Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json'});
 const estado=t=>document.getElementById('estado').textContent=t;
 const hoyISO=()=>new Date().toISOString().slice(0,10);
+const etiqueta=n=>n==='invierno'?'❄️ Invierno':'☀️ Verano';
 
 function guardarConfig(){
   localStorage.setItem('cfgNeu',JSON.stringify({
@@ -111,7 +117,7 @@ function kmJuego(n){
 function pintar(){
   document.getElementById('juegos').innerHTML=['invierno','verano'].map(n=>{
     const j=datos.juegos[n], act=datos.activo===n;
-    return `<div class="card ${act?'activo':''}"><h2>${n==='invierno'?'❄️ Invierno':'☀️ Verano'} ${act?'(montados ahora)':'(guardados)'}</h2>
+    return `<div class="card ${act?'activo':''}"><h2>${etiqueta(n)} ${act?'(montados ahora)':'(guardados)'}</h2>
       <div>Kilómetros: <strong>${kmJuego(n).toLocaleString('es-ES')} km</strong></div>
       <div>Comprados: ${fmt(j.fechaCompra)}</div>
       <div>Último montaje: ${fmt(j.fechaMontaje)}</div>
@@ -123,12 +129,15 @@ function pintar(){
   let f=new Date(y,mes,15); if(f<hoy) f=new Date(y+1,mes,15);
   proximo.textContent=`Cambio a ${hacia} aproximadamente a mediados de ${f.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}.`;
 
-  hist.innerHTML='<tr><th>Fecha</th><th>Pasa a</th><th>Km coche</th><th>Km del juego que sale</th></tr>'+
-    datos.historial.slice().reverse().map(h=>`<tr><td>${fmt(h.fecha)}</td><td>${h.pasaA}</td><td>${h.kmCoche.toLocaleString('es-ES')}</td><td>${h.kmJuegoSaliente.toLocaleString('es-ES')}</td></tr>`).join('');
+  // Cada fila indica el juego que se desmontó ese día y los km que llevaba.
+  hist.innerHTML='<tr><th>Fecha</th><th>Juego</th><th>Km del juego</th><th>Km coche</th></tr>'+
+    datos.historial.slice().reverse().map(h=>{
+      const juego=h.pasaA==='invierno'?'verano':'invierno';
+      return `<tr><td>${fmt(h.fecha)}</td><td>${etiqueta(juego)}</td><td>${h.kmJuegoSaliente.toLocaleString('es-ES')}</td><td>${h.kmCoche.toLocaleString('es-ES')}</td></tr>`}).join('');
 
   retirados.innerHTML=datos.retirados.length
     ?'<tr><th>Retirados</th><th>Juego</th><th>Km totales</th><th>Nota</th></tr>'+
-      datos.retirados.slice().reverse().map(r=>`<tr><td>${fmt(r.fechaRetirada)}</td><td>${r.tipo}</td><td>${r.kmTotales.toLocaleString('es-ES')}</td><td>${r.nota||''}</td></tr>`).join('')
+      datos.retirados.slice().reverse().map(r=>`<tr><td>${fmt(r.fechaRetirada)}</td><td>${etiqueta(r.tipo)}</td><td>${r.kmTotales.toLocaleString('es-ES')}</td><td>${r.nota||''}</td></tr>`).join('')
     :'<tr><td>Todavía no has retirado ningún juego.</td></tr>';
 }
 
